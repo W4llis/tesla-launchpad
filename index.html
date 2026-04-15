@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1.0">
+<title>Tesla Launchpad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Orbitron:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TESLA DESIGN SYSTEM — dark cockpit aesthetic, 1280×720
+   ============================================================ */
+:root {
+  --bg-0: #0a0a0f;
+  --bg-1: #101018;
+  --bg-2: #16161f;
+  --bg-3: #1e1e2a;
+  --bg-4: #2a2a38;
+  --bg-5: #383848;
+  --glass: rgba(22, 22, 31, 0.85);
+  --glass-border: rgba(255,255,255,0.06);
+
+  --text-0: #f0f0f5;
+  --text-1: #a0a0b8;
+  --text-2: #606078;
+  --text-3: #40404f;
+
+  --tesla-red: #e31937;
+  --tesla-red-dim: #c41530;
+  --tesla-red-glow: rgba(227, 25, 55, 0.15);
+  --tesla-red-border: rgba(227, 25, 55, 0.30);
+  --tesla-red-subtle: rgba(227, 25, 55, 0.08);
+
+  --amber: #f0a020;
+  --green: #30c878;
+  --blue: #4a9eff;
+  --star: #f0c030;
+
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-7: 32px; --sp-8: 48px;
+
+  --r-xs: 4px; --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px; --r-pill: 100px;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.4);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.5);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.6);
+  --shadow-glow: 0 0 40px rgba(227, 25, 55, 0.08);
+
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Orbitron', 'DM Sans', sans-serif;
+
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+
+  --touch-min: 44px;
+  --max-w: 1260px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--text-0);
+  background: var(--bg-0);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(227, 25, 55, 0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(227, 25, 55, 0.03) 0%, transparent 50%),
+    var(--bg-0);
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+input, select { font: inherit; color: inherit; }
+
+:focus-visible { outline: 2px solid var(--tesla-red); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg-5); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--tesla-red-border); }
+
+/* ============================================================
+   SHELL
+   ============================================================ */
+.shell {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: var(--sp-4) var(--sp-6);
+}
+
+/* ============================================================
+   HEADER — Tesla wordmark with red accent
+   ============================================================ */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding: var(--sp-4) 0 var(--sp-3);
+  border-bottom: 1px solid var(--glass-border);
+  margin-bottom: var(--sp-4);
+  position: relative;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--tesla-red), transparent);
+}
+
+.header__logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.header__tesla-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--tesla-red);
+  flex-shrink: 0;
+}
+
+.header__title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.header__title span {
+  color: var(--tesla-red);
+}
+
+.header__right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.header__tag {
+  font-size: var(--text-2xs);
+  color: var(--text-2);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.header__pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px rgba(48, 200, 120, 0.5);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ============================================================
+   TOPBAR — search + sort + filters
+   ============================================================ */
+.topbar {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-3);
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.search-wrap svg {
+  position: absolute; left: var(--sp-3); top: 50%;
+  transform: translateY(-50%);
+  width: 16px; height: 16px; color: var(--text-2);
+  pointer-events: none;
+  transition: color .2s;
+}
+
+.search-wrap:focus-within svg { color: var(--tesla-red); }
+
+.search-input {
+  width: 100%;
+  height: var(--touch-min);
+  padding: 0 var(--sp-3) 0 var(--sp-7);
+  background: var(--bg-2);
+  border: 1px solid var(--bg-4);
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+  color: var(--text-0);
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.search-input::placeholder { color: var(--text-2); }
+.search-input:focus {
+  border-color: var(--tesla-red-border);
+  box-shadow: 0 0 0 3px var(--tesla-red-subtle), inset 0 0 20px rgba(227, 25, 55, 0.03);
+}
+
+.sort-select {
+  height: var(--touch-min);
+  padding: 0 var(--sp-7) 0 var(--sp-3);
+  background: var(--bg-2);
+  border: 1px solid var(--bg-4);
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+  color: var(--text-0);
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%23606078'%3E%3Cpath d='M5 7.5L0.5 2.5h9z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+
+.sort-select:focus { border-color: var(--tesla-red-border); }
+
+.topbar-sep {
+  width: 1px;
+  height: 24px;
+  background: var(--bg-4);
+  flex-shrink: 0;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 36px;
+  padding: 0 var(--sp-3);
+  background: var(--bg-2);
+  border: 1px solid var(--bg-4);
+  border-radius: var(--r-pill);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all .2s;
+  user-select: none;
+}
+
+.filter-chip:hover { background: var(--bg-3); border-color: var(--bg-5); }
+
+.filter-chip[aria-pressed="true"] {
+  background: var(--tesla-red-subtle);
+  border-color: var(--tesla-red-border);
+  color: var(--tesla-red);
+}
+
+/* ============================================================
+   CATEGORIES
+   ============================================================ */
+.categories {
+  display: flex;
+  gap: var(--sp-1);
+  overflow-x: auto;
+  padding-bottom: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.cat-chip {
+  height: 36px;
+  padding: 0 var(--sp-4);
+  background: transparent;
+  border: 1px solid var(--bg-4);
+  border-radius: var(--r-pill);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all .2s;
+  color: var(--text-1);
+}
+
+.cat-chip:hover { background: var(--bg-3); color: var(--text-0); border-color: var(--bg-5); }
+
+.cat-chip[aria-pressed="true"] {
+  background: var(--tesla-red);
+  border-color: var(--tesla-red);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(227, 25, 55, 0.25);
+}
+
+/* ============================================================
+   SECTION DIVIDERS
+   ============================================================ */
+.section-label {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  padding: var(--sp-2) 0;
+  margin-top: var(--sp-2);
+  border-bottom: 1px solid var(--glass-border);
+  margin-bottom: var(--sp-3);
+  position: relative;
+}
+
+.section-label::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--tesla-red), transparent);
+}
+
+/* ============================================================
+   FAVOURITES — horizontal pinned strip
+   ============================================================ */
+.fav-strip {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  padding-bottom: var(--sp-2);
+  margin-bottom: var(--sp-3);
+  min-height: 38px;
+  align-items: center;
+}
+
+.fav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 36px;
+  padding: 0 var(--sp-4);
+  background: var(--bg-3);
+  border: 1px solid var(--bg-4);
+  border-radius: var(--r-pill);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all .2s;
+}
+
+.fav-pill:hover {
+  background: var(--bg-4);
+  border-color: var(--tesla-red-border);
+  box-shadow: 0 0 12px rgba(227, 25, 55, 0.1);
+}
+.fav-pill img { width: 16px; height: 16px; border-radius: 3px; }
+
+.fav-empty {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+  font-style: italic;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================================
+   RESULTS
+   ============================================================ */
+.results-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-3);
+}
+
+.results-bar__count {
+  font-size: var(--text-xs);
+  color: var(--text-2);
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.results-bar__actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.btn-ghost {
+  height: 32px;
+  padding: 0 var(--sp-3);
+  background: var(--bg-3);
+  border: 1px solid var(--bg-4);
+  border-radius: var(--r-sm);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--text-1);
+  transition: all .2s;
+  white-space: nowrap;
+}
+
+.btn-ghost:hover {
+  background: var(--bg-4);
+  color: var(--text-0);
+  border-color: var(--bg-5);
+}
+
+/* ============================================================
+   CARDS GRID — glass-morphism cards with Tesla styling
+   ============================================================ */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--sp-3);
+}
+
+@media (min-width: 1100px) {
+  .grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.card {
+  position: relative;
+  background: var(--bg-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  transition: all .25s cubic-bezier(.4, 0, .2, 1);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+  transition: background .25s;
+}
+
+.card:hover {
+  border-color: var(--tesla-red-border);
+  box-shadow: 0 0 24px rgba(227, 25, 55, 0.08), var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.card:hover::before {
+  background: linear-gradient(90deg, transparent, var(--tesla-red-border), transparent);
+}
+
+.card__top {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.card__icon {
+  width: 38px; height: 38px;
+  border-radius: var(--r-sm);
+  background: var(--bg-3);
+  border: 1px solid var(--glass-border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: border-color .25s;
+}
+
+.card:hover .card__icon { border-color: var(--tesla-red-border); }
+
+.card__icon img { width: 100%; height: 100%; object-fit: contain; }
+
+.card__icon-fb {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+  letter-spacing: 1px;
+}
+
+.card__info { flex: 1; min-width: 0; }
+
+.card__name {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.2px;
+}
+
+.card__cat {
+  font-size: var(--text-2xs);
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 500;
+}
+
+.card__star {
+  position: absolute;
+  top: var(--sp-2); right: var(--sp-2);
+  width: 32px; height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 15px;
+  transition: all .2s;
+  z-index: 2;
+  color: var(--text-3);
+}
+
+.card__star:hover { background: var(--bg-4); color: var(--text-1); }
+.card__star[aria-pressed="true"] { color: var(--star); text-shadow: 0 0 8px rgba(240, 192, 48, 0.4); }
+
+.card__desc {
+  font-size: var(--text-xs);
+  color: var(--text-1);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.card__badges {
+  display: flex;
+  gap: var(--sp-1);
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.badge {
+  font-size: var(--text-2xs);
+  padding: 2px 8px;
+  border-radius: var(--r-xs);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.badge--tesla  { background: rgba(227, 25, 55, 0.12); color: var(--tesla-red); border: 1px solid rgba(227, 25, 55, 0.2); }
+.badge--parked { background: rgba(240, 160, 32, 0.08); color: var(--amber); border: 1px solid rgba(240, 160, 32, 0.15); }
+.badge--uk     { background: rgba(74, 158, 255, 0.08); color: var(--blue); border: 1px solid rgba(74, 158, 255, 0.15); }
+
+.card__go {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 15, 0.80);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: var(--r-lg);
+  z-index: 3;
+}
+
+.card:hover .card__go { display: flex; }
+
+.card__go-btn {
+  height: var(--touch-min);
+  padding: 0 var(--sp-6);
+  background: var(--tesla-red);
+  color: #fff;
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  transition: all .2s;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 20px rgba(227, 25, 55, 0.3);
+}
+
+.card__go-btn:hover {
+  background: var(--tesla-red-dim);
+  box-shadow: 0 0 30px rgba(227, 25, 55, 0.45);
+}
+.card__go-btn svg { width: 14px; height: 14px; }
+
+/* ============================================================
+   EMPTY
+   ============================================================ */
+.empty {
+  text-align: center;
+  padding: var(--sp-8) var(--sp-6);
+  color: var(--text-2);
+}
+
+.empty__text {
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  border-top: 1px solid var(--glass-border);
+  margin-top: var(--sp-6);
+  padding: var(--sp-4) 0;
+  display: flex;
+  gap: var(--sp-3);
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.footer::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  right: 0;
+  width: 80px;
+  height: 1px;
+  background: linear-gradient(270deg, var(--tesla-red), transparent);
+}
+
+.footer__left, .footer__right {
+  display: flex;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+.footer__note {
+  font-family: var(--font-display);
+  font-size: var(--text-2xs);
+  color: var(--text-3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-6);
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--bg-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-xl);
+  max-width: 520px; width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: var(--sp-6);
+  box-shadow: var(--shadow-lg), 0 0 60px rgba(227, 25, 55, 0.06);
+  position: relative;
+}
+
+.modal::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--tesla-red), transparent 60%);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+}
+
+.modal__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--sp-4);
+}
+
+.modal__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.modal__x {
+  width: var(--touch-min); height: var(--touch-min);
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  font-size: 20px;
+  transition: all .2s;
+  color: var(--text-2);
+}
+
+.modal__x:hover { background: var(--bg-4); color: var(--text-0); }
+
+.modal h3 {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  margin: var(--sp-4) 0 var(--sp-1);
+  color: var(--tesla-red);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.modal p, .modal li {
+  font-size: var(--text-xs);
+  color: var(--text-1);
+  line-height: 1.65;
+}
+
+.modal ul { padding-left: var(--sp-5); margin-bottom: var(--sp-2); }
+.modal li { margin-bottom: 2px; }
+.modal li::marker { color: var(--tesla-red); }
+.modal code {
+  color: var(--tesla-red);
+  font-size: var(--text-xs);
+  background: var(--tesla-red-subtle);
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast {
+  position: fixed;
+  bottom: var(--sp-5); left: 50%;
+  transform: translateX(-50%) translateY(60px);
+  background: var(--bg-4);
+  border: 1px solid var(--tesla-red-border);
+  color: var(--text-0);
+  padding: var(--sp-2) var(--sp-5);
+  border-radius: var(--r-pill);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  z-index: 200;
+  opacity: 0;
+  transition: transform .25s cubic-bezier(.4, 0, .2, 1), opacity .25s;
+  pointer-events: none;
+  box-shadow: 0 0 20px rgba(227, 25, 55, 0.15);
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ============================================================
+   ANIMATIONS — staggered card entrance
+   ============================================================ */
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  animation: cardIn 0.35s cubic-bezier(.4, 0, .2, 1) both;
+}
+
+.card:nth-child(1)  { animation-delay: 0.02s; }
+.card:nth-child(2)  { animation-delay: 0.04s; }
+.card:nth-child(3)  { animation-delay: 0.06s; }
+.card:nth-child(4)  { animation-delay: 0.08s; }
+.card:nth-child(5)  { animation-delay: 0.10s; }
+.card:nth-child(6)  { animation-delay: 0.12s; }
+.card:nth-child(7)  { animation-delay: 0.14s; }
+.card:nth-child(8)  { animation-delay: 0.16s; }
+.card:nth-child(9)  { animation-delay: 0.18s; }
+.card:nth-child(10) { animation-delay: 0.20s; }
+.card:nth-child(11) { animation-delay: 0.22s; }
+.card:nth-child(12) { animation-delay: 0.24s; }
+.card:nth-child(n+13) { animation-delay: 0.26s; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .shell { padding: var(--sp-3); }
+  .grid { grid-template-columns: 1fr; }
+  .topbar { flex-direction: column; align-items: stretch; }
+  .search-wrap { max-width: none; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header__logo">
+      <!-- Tesla T icon -->
+      <svg class="header__tesla-icon" viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 5C36.2 5 24.4 8.4 18 10.5l3.5 8c5.5-1.8 14-4 28.5-4s23 2.2 28.5 4l3.5-8C75.6 8.4 63.8 5 50 5zm0 18.5c-12 0-19.5 1.5-23.5 2.8L50 95l23.5-68.7c-4-1.3-11.5-2.8-23.5-2.8z"/>
+      </svg>
+      <h1 class="header__title">Launch<span>pad</span></h1>
+    </div>
+    <div class="header__right">
+      <div class="header__pulse"></div>
+      <span class="header__tag">Use responsibly &mdash; primarily while parked</span>
+    </div>
+  </header>
+
+  <!-- FAVOURITES -->
+  <div class="section-label" id="favLabel">Pinned</div>
+  <div class="fav-strip" id="favRow">
+    <span class="fav-empty" id="favEmpty">Tap &#9734; on any card to pin it here</span>
+  </div>
+
+  <!-- TOPBAR: search + sort + filters -->
+  <div class="topbar" role="search" aria-label="Search and filter">
+    <div class="search-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input class="search-input" type="search" id="searchInput" placeholder="Search sites..." aria-label="Search bookmarks">
+    </div>
+    <select class="sort-select" id="sortSelect" aria-label="Sort order">
+      <option value="smart">Smart order</option>
+      <option value="alpha">A &ndash; Z</option>
+      <option value="category">By category</option>
+      <option value="tesla">Tesla-native first</option>
+    </select>
+    <div class="topbar-sep"></div>
+    <button class="filter-chip" id="fTesla" aria-pressed="false" data-filter="tesla">Tesla-native</button>
+    <button class="filter-chip" id="fParked" aria-pressed="false" data-filter="parked">Hide parked</button>
+    <button class="filter-chip" id="fEssentials" aria-pressed="false" data-filter="essentials">Essentials</button>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="categories" role="tablist" aria-label="Categories" id="catBar"></div>
+
+  <!-- RESULTS BAR -->
+  <div class="results-bar">
+    <span class="results-bar__count" id="resultCount"></span>
+    <div class="results-bar__actions">
+      <button class="btn-ghost" id="btnRandom">Random</button>
+    </div>
+  </div>
+
+  <!-- DRIVING / TRIP TOOLS -->
+  <div class="section-label" id="secDriving" hidden>Driving &amp; Trip Tools</div>
+  <main class="grid" id="gridDriving" aria-label="Driving tools"></main>
+
+  <!-- PARKED / MEDIA -->
+  <div class="section-label" id="secParked" hidden>Parked &amp; Media</div>
+  <div class="grid" id="gridParked" aria-label="Parked and media"></div>
+
+  <!-- EMPTY -->
+  <div class="empty" id="emptyState" hidden>
+    <p class="empty__text">No matching sites.</p>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer__left">
+      <button class="btn-ghost" id="btnCopyJson">Copy JSON</button>
+      <button class="btn-ghost" id="btnHelp">Help</button>
+    </div>
+    <div class="footer__right">
+      <span class="footer__note">v1.0 &middot; UK</span>
+    </div>
+  </footer>
+</div>
+
+<!-- HELP MODAL -->
+<div class="modal-overlay" id="helpModal" role="dialog" aria-modal="true" aria-label="Help">
+  <div class="modal">
+    <div class="modal__head">
+      <h2 class="modal__title">Launchpad</h2>
+      <button class="modal__x" id="btnCloseHelp" aria-label="Close">&times;</button>
+    </div>
+    <h3>What is this?</h3>
+    <p>A curated homepage for your Tesla's in-car browser. Tap a card to open, tap the star to pin favourites.</p>
+    <h3>Badges</h3>
+    <ul>
+      <li><strong style="color:var(--tesla-red)">Tesla</strong> &mdash; optimised for or built into Tesla browser</li>
+      <li><strong style="color:var(--amber)">Parked</strong> &mdash; only available while parked</li>
+    </ul>
+    <h3>Layout</h3>
+    <p>Driving and trip tools appear first. Parked-only media is grouped below. Use filters and search to narrow results.</p>
+    <h3>Editing bookmarks</h3>
+    <p>Edit the <code>SITES</code> array near the bottom of this file. Each entry is a plain object. Use "Copy JSON" to export.</p>
+    <h3>Known limitations</h3>
+    <ul>
+      <li>YouTube video is blocked while driving (Tesla restriction since 2022). Use Bluetooth audio from your phone instead.</li>
+      <li>CarPlay and AirPlay are not supported by Tesla. Aftermarket dongles exist but are unreliable.</li>
+      <li>For music while driving: use Tesla's native Apple Music, Spotify, or Tidal.</li>
+      <li>The Tesla browser doesn't reliably persist login sessions between drives.</li>
+    </ul>
+    <h3>Tips</h3>
+    <ul>
+      <li>Set this as your Tesla browser homepage.</li>
+      <li>Favourites reset each session (in-memory only).</li>
+      <li>Works offline from a USB drive or local server.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   SITE DATA
+   ============================================================ */
+var SITES = [
+  // — TESLA TOOLS —
+  { id:"teslapage",    name:"TeslaPage",             url:"https://teslapage.com",               category:"Tesla Tools",  description:"Dashboard of Tesla-optimised web tools and shortcuts.",                             tags:["dashboard","launcher"],                  region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:1 },
+  { id:"quicktesla",   name:"QuickTesla",            url:"https://quicktesla.com",              category:"Tesla Tools",  description:"Fast-loading Tesla browser utilities and quick links.",                             tags:["tools","utilities"],                     region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:2 },
+  { id:"notateslaapp", name:"Not a Tesla App",       url:"https://www.notateslaapp.com",        category:"Tesla Tools",  description:"Software update tracker, feature guides, and Tesla tips.",                          tags:["updates","features","tips"],              region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:3 },
+  { id:"tesla-oracle", name:"Tesla Oracle",          url:"https://teslaoracle.com",             category:"Tesla Tools",  description:"Vehicle data, comparisons, and ownership tools.",                                  tags:["data","comparison","ownership"],          region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:5 },
+
+  // — NAVIGATION —
+  { id:"waze",         name:"Waze",                  url:"https://www.waze.com/live-map",       category:"Navigation",   description:"Community-driven traffic and navigation live map.",                                tags:["traffic","map","live"],                  region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:3 },
+
+  // — CHARGING —
+  { id:"abrp",         name:"A Better Route Planner", url:"https://abetterrouteplanner.com",    category:"Charging",     description:"Plan long-distance EV trips with accurate charge stop calculations.",              tags:["route","planner","trip"],                region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:1 },
+  { id:"plugshare",    name:"PlugShare",             url:"https://www.plugshare.com",           category:"Charging",     description:"Find EV charging stations with reviews and live availability.",                    tags:["charging","ev","stations","map"],        region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:2 },
+  { id:"sc-map",       name:"Tesla Supercharger Map", url:"https://www.tesla.com/findus",       category:"Charging",     description:"Official Tesla Supercharger and destination charger locator.",                     tags:["supercharger","tesla","official"],       region:"Global", androidOnly:false, parkedOnly:false, teslaNative:true,  priority:2 },
+  { id:"sc-info",      name:"Supercharge.info",      url:"https://supercharge.info/map",        category:"Charging",     description:"Community-tracked Supercharger map with status and stall counts.",                 tags:["supercharger","community","status"],     region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:4 },
+
+  // — WEATHER —
+  { id:"teslaweather", name:"TeslaWeather",          url:"https://teslaweather.com",            category:"Weather",      description:"Weather forecasts optimised for the Tesla in-car display.",                        tags:["weather","forecast","driving"],          region:"Global", androidOnly:false, parkedOnly:false, teslaNative:true,  priority:1 },
+  { id:"windy",        name:"Windy",                 url:"https://www.windy.com",               category:"Weather",      description:"Advanced weather visualisation with radar, wind, and forecast layers.",             tags:["weather","radar","wind","map"],          region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:3 },
+
+  // — NEWS & COMMUNITY —
+  { id:"teslarati",    name:"Teslarati",             url:"https://www.teslarati.com",           category:"News",         description:"Tesla and EV industry news, reviews, and analysis.",                               tags:["news","tesla","ev"],                    region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:4 },
+  { id:"reddit",       name:"Reddit",                url:"https://www.reddit.com/r/teslamotors", category:"News",        description:"Tesla community discussions, tips, and owner experiences.",                         tags:["forum","community","discussion"],        region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:4 },
+  { id:"tmc",          name:"Tesla Motors Club",     url:"https://teslamotorsclub.com",         category:"News",         description:"Long-running owner forum with detailed discussions and guides.",                   tags:["forum","owners","guides"],               region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:5 },
+
+  // — MEDIA (parked) —
+  { id:"youtube",      name:"YouTube",               url:"https://www.youtube.com",             category:"Media",        description:"Stream videos via Tesla Theater.",                                                 tags:["video","streaming"],                    region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:true,  priority:1 },
+  { id:"netflix",      name:"Netflix",               url:"https://www.netflix.com",             category:"Media",        description:"Films and TV shows in Tesla Theater.",                                             tags:["streaming","films","tv"],               region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:true,  priority:1 },
+  { id:"prime",        name:"Prime Video",           url:"https://www.primevideo.com",          category:"Media",        description:"Amazon streaming in Tesla Theater.",                                               tags:["streaming","amazon"],                   region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:true,  priority:2 },
+  { id:"disney",       name:"Disney+",               url:"https://www.disneyplus.com",          category:"Media",        description:"Disney, Marvel, and Star Wars in Tesla Theater.",                                   tags:["streaming","disney","marvel"],           region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:true,  priority:2 },
+  { id:"iplayer",      name:"BBC iPlayer",           url:"https://www.bbc.co.uk/iplayer",       category:"Media",        description:"BBC catch-up TV and live channels.",                                               tags:["streaming","bbc","uk","live"],           region:"UK",     androidOnly:false, parkedOnly:true,  teslaNative:true,  priority:2 },
+  { id:"itvx",         name:"ITVX",                  url:"https://www.itv.com",                 category:"Media",        description:"ITV's free streaming with live and on-demand content.",                             tags:["streaming","itv","uk","free"],           region:"UK",     androidOnly:false, parkedOnly:true,  teslaNative:false, priority:4 },
+  { id:"channel4",     name:"Channel 4",             url:"https://www.channel4.com",            category:"Media",        description:"Channel 4 free streaming and catch-up.",                                           tags:["streaming","uk","free"],                 region:"UK",     androidOnly:false, parkedOnly:true,  teslaNative:false, priority:5 },
+  { id:"my5",          name:"My5",                   url:"https://www.channel5.com",            category:"Media",        description:"Channel 5 free on-demand streaming.",                                              tags:["streaming","uk","free"],                 region:"UK",     androidOnly:false, parkedOnly:true,  teslaNative:false, priority:5 },
+  { id:"bbcsounds",    name:"BBC Sounds",            url:"https://www.bbc.co.uk/sounds",        category:"Media",        description:"BBC radio, podcasts, and music mixes. Works while driving.",                        tags:["radio","podcasts","bbc","uk","audio"],   region:"UK",     androidOnly:false, parkedOnly:false, teslaNative:false, priority:3 },
+
+  // — COMMUNICATION —
+  { id:"whatsapp",     name:"WhatsApp Web",          url:"https://web.whatsapp.com",            category:"Communication", description:"Access WhatsApp messages from the Tesla screen while parked.",                    tags:["messaging","chat"],                     region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:4 },
+
+  // — ADDITIONAL CHARGING —
+  { id:"zapmap",       name:"Zap-Map",               url:"https://www.zap-map.com",             category:"Charging",     description:"UK charging network map with live status and filters.",                            tags:["charging","uk","map","status"],          region:"UK",     androidOnly:false, parkedOnly:false, teslaNative:false, priority:2 },
+  { id:"openchargemap", name:"Open Charge Map",      url:"https://openchargemap.org",           category:"Charging",     description:"Community-maintained global charging point database.",                             tags:["charging","community","map"],            region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:5 },
+
+  // — ADDITIONAL NAVIGATION —
+  { id:"teslawaze",    name:"TeslaWaze",             url:"https://teslawaze.azurewebsites.net", category:"Navigation",   description:"Waze traffic, police, and camera overlay for Tesla browser.",                      tags:["waze","traffic","cameras","police"],     region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:3 },
+
+  // — ADDITIONAL MEDIA —
+  { id:"globalplayer", name:"Global Player",         url:"https://www.globalplayer.com",         category:"Media",        description:"UK radio: Capital, Heart, LBC, Classic FM, and more.",                             tags:["radio","uk","live","audio"],             region:"UK",     androidOnly:false, parkedOnly:false, teslaNative:false, priority:3 },
+  { id:"radioplayer",  name:"Radioplayer",           url:"https://www.radioplayer.co.uk",        category:"Media",        description:"UK radio station aggregator with hundreds of stations.",                           tags:["radio","uk","aggregator","audio"],       region:"UK",     androidOnly:false, parkedOnly:false, teslaNative:false, priority:4 },
+  { id:"abettertheater", name:"ABetterTheater",      url:"https://abettertheater.com",           category:"Media",        description:"Tesla media aggregator and theater launcher.",                                     tags:["theater","streaming","aggregator"],      region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:4 },
+
+  // — UTILITIES —
+  { id:"justpark",     name:"JustPark",              url:"https://www.justpark.com",             category:"Utilities",    description:"Find and pre-book parking across the UK.",                                        tags:["parking","uk","booking"],                region:"UK",     androidOnly:false, parkedOnly:false, teslaNative:false, priority:3 },
+  { id:"ringgo",       name:"RingGo",                url:"https://www.myringgo.co.uk",           category:"Utilities",    description:"Pay for parking via web. Easier on phone for payment.",                            tags:["parking","uk","payment"],                region:"UK",     androidOnly:false, parkedOnly:false, teslaNative:false, priority:4 },
+  { id:"paybyphone",   name:"PayByPhone",            url:"https://www.paybyphone.co.uk",         category:"Utilities",    description:"Pay for parking via web. Easier on phone for payment.",                            tags:["parking","uk","payment"],                region:"UK",     androidOnly:false, parkedOnly:false, teslaNative:false, priority:4 },
+  { id:"octopus",      name:"Octopus Energy",        url:"https://octopus.energy",               category:"Utilities",    description:"Check EV tariffs and Intelligent Octopus status.",                                tags:["energy","ev","tariff","uk"],             region:"UK",     androidOnly:false, parkedOnly:false, teslaNative:false, priority:4 },
+
+  // — FULLSCREEN TESLA —
+  { id:"fullscreentesla", name:"Fullscreen Tesla",   url:"https://www.fullscreentesla.com",      category:"Tesla Tools",   description:"Fullscreen launcher for streaming and web apps on Tesla browser.",                 tags:["fullscreen","launcher","streaming"],     region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:1 },
+
+  // — ADDITIONAL STREAMING (via fullscreentesla.com) —
+  { id:"appletv",     name:"Apple TV+",              url:"https://tv.apple.com",                 category:"Media",        description:"Apple original series, films, and documentaries.",                                 tags:["streaming","apple","originals"],         region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:2 },
+  { id:"max",         name:"Max",                    url:"https://www.max.com",                  category:"Media",        description:"HBO, Warner Bros., and Discovery content streaming.",                              tags:["streaming","hbo","warner"],              region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:2 },
+  { id:"crunchyroll", name:"Crunchyroll",            url:"https://www.crunchyroll.com",          category:"Media",        description:"Anime streaming with subs and dubs.",                                             tags:["streaming","anime","japanese"],          region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:4 },
+  { id:"plex",        name:"Plex",                   url:"https://app.plex.tv",                  category:"Media",        description:"Stream your personal media library and free content.",                             tags:["streaming","media server","personal"],   region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:3 },
+  { id:"twitch",      name:"Twitch",                 url:"https://www.twitch.tv",                category:"Media",        description:"Live streaming platform for gaming and creative content.",                         tags:["streaming","live","gaming"],             region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:3 },
+  { id:"tiktok",      name:"TikTok",                 url:"https://tiktok.com",                   category:"Media",        description:"Short-form video content and trends.",                                            tags:["video","social","short-form"],           region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:4 },
+
+  // — GAMING —
+  { id:"geforcenow",  name:"GeForce Now",            url:"https://play.geforcenow.com",          category:"Gaming",       description:"NVIDIA cloud gaming — play PC games on Tesla screen.",                             tags:["gaming","cloud","nvidia","streaming"],   region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:2 },
+  { id:"xboxcloud",   name:"Xbox Cloud Gaming",      url:"https://www.xbox.com/play",            category:"Gaming",       description:"Microsoft cloud gaming with Game Pass library.",                                   tags:["gaming","cloud","xbox","gamepass"],      region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:2 }
+
+  // — ADD MORE SITES HERE —
+];
+
+/* ============================================================
+   APPLICATION — all rendering uses safe DOM construction
+   ============================================================ */
+(function() {
+  "use strict";
+
+  var favs = {};
+  var activeCat = "All";
+  var filters = { tesla: false, parked: false, essentials: false };
+  var search = "";
+  var sortMode = "smart";
+
+  var CATS = ["All"];
+  var seen = {};
+  for (var i = 0; i < SITES.length; i++) {
+    var c = SITES[i].category;
+    if (!SITES[i].androidOnly && !seen[c]) { seen[c] = 1; CATS.push(c); }
+  }
+
+  var $ = function(id) { return document.getElementById(id); };
+  var gridD = $("gridDriving"), gridP = $("gridParked");
+  var secD = $("secDriving"), secP = $("secParked");
+  var favRow = $("favRow"), favEmpty = $("favEmpty");
+  var searchEl = $("searchInput"), sortEl = $("sortSelect"), catBar = $("catBar");
+  var countEl = $("resultCount"), emptyEl = $("emptyState");
+  var toastEl = $("toast");
+
+  function domain(u) { try { return new URL(u).hostname; } catch(e) { return ""; } }
+  function initials(n) { var p = n.split(/\s+/); return p.length > 1 ? (p[0][0]+p[1][0]).toUpperCase() : n.substring(0,2).toUpperCase(); }
+  function favUrl(u) { var d = domain(u); return d ? "https://www.google.com/s2/favicons?domain="+d+"&sz=64" : ""; }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    setTimeout(function() { toastEl.classList.remove("show"); }, 1800);
+  }
+
+  function visible() {
+    var t = search.toLowerCase();
+    return SITES.filter(function(s) {
+      if (s.androidOnly) return false;
+      if (activeCat !== "All" && s.category !== activeCat) return false;
+      if (filters.tesla && !s.teslaNative) return false;
+      if (filters.parked && s.parkedOnly) return false;
+      if (filters.essentials && s.priority > 3) return false;
+      if (t) {
+        var h = (s.name+" "+s.category+" "+s.description+" "+s.tags.join(" ")).toLowerCase();
+        if (h.indexOf(t) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function smartSort(a, b) {
+    if (a.parkedOnly !== b.parkedOnly) return a.parkedOnly ? 1 : -1;
+    return a.priority - b.priority;
+  }
+
+  function sortList(arr) {
+    var c = arr.slice();
+    switch (sortMode) {
+      case "alpha":    c.sort(function(a,b) { return a.name.localeCompare(b.name); }); break;
+      case "category": c.sort(function(a,b) { return a.category.localeCompare(b.category) || smartSort(a,b); }); break;
+      case "tesla":    c.sort(function(a,b) { return (b.teslaNative?1:0)-(a.teslaNative?1:0) || smartSort(a,b); }); break;
+      default:         c.sort(smartSort);
+    }
+    return c;
+  }
+
+  /* Build a single card element using safe DOM methods */
+  function buildCard(s) {
+    var f = !!favs[s.id];
+    var article = document.createElement("article");
+    article.className = "card";
+    article.setAttribute("data-id", s.id);
+
+    // Star button
+    var star = document.createElement("button");
+    star.className = "card__star";
+    star.setAttribute("aria-label", (f ? "Unpin" : "Pin") + " " + s.name);
+    star.setAttribute("aria-pressed", String(f));
+    star.setAttribute("data-pin", s.id);
+    star.textContent = f ? "\u2605" : "\u2606";
+    article.appendChild(star);
+
+    // Top row
+    var top = document.createElement("div");
+    top.className = "card__top";
+
+    var iconWrap = document.createElement("div");
+    iconWrap.className = "card__icon";
+    var fu = favUrl(s.url);
+    if (fu) {
+      var img = document.createElement("img");
+      img.src = fu;
+      img.alt = "";
+      img.loading = "lazy";
+      var fb = document.createElement("span");
+      fb.className = "card__icon-fb";
+      fb.style.display = "none";
+      fb.textContent = initials(s.name);
+      img.onerror = function() { img.style.display = "none"; fb.style.display = "flex"; };
+      iconWrap.appendChild(img);
+      iconWrap.appendChild(fb);
+    } else {
+      var fb2 = document.createElement("span");
+      fb2.className = "card__icon-fb";
+      fb2.textContent = initials(s.name);
+      iconWrap.appendChild(fb2);
+    }
+    top.appendChild(iconWrap);
+
+    var info = document.createElement("div");
+    info.className = "card__info";
+    var nameEl = document.createElement("div");
+    nameEl.className = "card__name";
+    nameEl.textContent = s.name;
+    var catEl = document.createElement("div");
+    catEl.className = "card__cat";
+    catEl.textContent = s.category;
+    info.appendChild(nameEl);
+    info.appendChild(catEl);
+    top.appendChild(info);
+    article.appendChild(top);
+
+    // Description
+    var desc = document.createElement("p");
+    desc.className = "card__desc";
+    desc.textContent = s.description;
+    article.appendChild(desc);
+
+    // Badges
+    var hasBadges = s.teslaNative || s.parkedOnly;
+    if (hasBadges) {
+      var badges = document.createElement("div");
+      badges.className = "card__badges";
+      if (s.teslaNative) { var b1 = document.createElement("span"); b1.className = "badge badge--tesla"; b1.textContent = "Tesla"; badges.appendChild(b1); }
+      if (s.parkedOnly)  { var b2 = document.createElement("span"); b2.className = "badge badge--parked"; b2.textContent = "Parked"; badges.appendChild(b2); }
+
+      article.appendChild(badges);
+    }
+
+    // Hover overlay with open button
+    var goOverlay = document.createElement("div");
+    goOverlay.className = "card__go";
+    var goLink = document.createElement("a");
+    goLink.className = "card__go-btn";
+    goLink.href = s.url;
+    goLink.target = "_blank";
+    goLink.rel = "noopener";
+    goLink.textContent = "Open ";
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2.5");
+    svg.style.width = "14px";
+    svg.style.height = "14px";
+    var path1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path1.setAttribute("d", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6");
+    var polyline = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    polyline.setAttribute("points", "15 3 21 3 21 9");
+    var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", "10"); line.setAttribute("y1", "14");
+    line.setAttribute("x2", "21"); line.setAttribute("y2", "3");
+    svg.appendChild(path1); svg.appendChild(polyline); svg.appendChild(line);
+    goLink.appendChild(svg);
+    goOverlay.appendChild(goLink);
+    article.appendChild(goOverlay);
+
+    return article;
+  }
+
+  function render() {
+    var sorted = sortList(visible());
+
+    var driving = [], parked = [];
+    if (sortMode === "smart") {
+      for (var i = 0; i < sorted.length; i++) {
+        if (sorted[i].parkedOnly) parked.push(sorted[i]);
+        else driving.push(sorted[i]);
+      }
+    } else {
+      driving = sorted;
+      parked = [];
+    }
+
+    countEl.textContent = sorted.length + " site" + (sorted.length !== 1 ? "s" : "");
+
+    if (sorted.length === 0) {
+      gridD.replaceChildren();
+      gridP.replaceChildren();
+      secD.hidden = true; secP.hidden = true;
+      emptyEl.hidden = false;
+    } else {
+      emptyEl.hidden = true;
+
+      var fragD = document.createDocumentFragment();
+      for (var j = 0; j < driving.length; j++) fragD.appendChild(buildCard(driving[j]));
+      gridD.replaceChildren(fragD);
+      secD.hidden = driving.length === 0;
+
+      if (parked.length > 0) {
+        var fragP = document.createDocumentFragment();
+        for (var k = 0; k < parked.length; k++) fragP.appendChild(buildCard(parked[k]));
+        gridP.replaceChildren(fragP);
+        secP.hidden = false;
+      } else {
+        gridP.replaceChildren();
+        secP.hidden = true;
+      }
+    }
+
+    renderFavs();
+  }
+
+  function renderFavs() {
+    var ids = Object.keys(favs);
+    if (!ids.length) {
+      favRow.replaceChildren();
+      favRow.appendChild(favEmpty);
+      favEmpty.style.display = "";
+      return;
+    }
+    favEmpty.style.display = "none";
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < ids.length; i++) {
+      var s = find(ids[i]);
+      if (!s) continue;
+      var pill = document.createElement("a");
+      pill.className = "fav-pill";
+      pill.href = s.url;
+      pill.target = "_blank";
+      pill.rel = "noopener";
+      var fu = favUrl(s.url);
+      if (fu) {
+        var img = document.createElement("img");
+        img.src = fu;
+        img.alt = "";
+        img.loading = "lazy";
+        img.onerror = function() { this.style.display = "none"; };
+        pill.appendChild(img);
+      }
+      pill.appendChild(document.createTextNode(s.name));
+      frag.appendChild(pill);
+    }
+    favRow.replaceChildren(frag);
+  }
+
+  function find(id) { for (var i = 0; i < SITES.length; i++) { if (SITES[i].id === id) return SITES[i]; } return null; }
+
+  function toggleFav(id) {
+    if (favs[id]) delete favs[id]; else favs[id] = true;
+    render();
+  }
+
+  function renderCats() {
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < CATS.length; i++) {
+      var btn = document.createElement("button");
+      btn.className = "cat-chip";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-pressed", String(CATS[i] === activeCat));
+      btn.setAttribute("data-cat", CATS[i]);
+      btn.textContent = CATS[i];
+      frag.appendChild(btn);
+    }
+    catBar.replaceChildren(frag);
+  }
+
+  function onGridClick(e) {
+    var pin = e.target.closest("[data-pin]");
+    if (pin) { e.preventDefault(); e.stopPropagation(); toggleFav(pin.getAttribute("data-pin")); }
+  }
+
+  gridD.addEventListener("click", onGridClick);
+  gridP.addEventListener("click", onGridClick);
+
+  catBar.addEventListener("click", function(e) {
+    var ch = e.target.closest("[data-cat]");
+    if (ch) { activeCat = ch.getAttribute("data-cat"); renderCats(); render(); }
+  });
+
+  var st;
+  searchEl.addEventListener("input", function() {
+    clearTimeout(st);
+    st = setTimeout(function() { search = searchEl.value; render(); }, 120);
+  });
+
+  sortEl.addEventListener("change", function() { sortMode = sortEl.value; render(); });
+
+  document.querySelectorAll(".filter-chip").forEach(function(ch) {
+    ch.addEventListener("click", function() {
+      var k = ch.getAttribute("data-filter");
+      filters[k] = !filters[k];
+      ch.setAttribute("aria-pressed", filters[k]);
+      render();
+    });
+  });
+
+  $("btnRandom").addEventListener("click", function() {
+    var v = visible();
+    if (v.length) window.open(v[Math.floor(Math.random()*v.length)].url, "_blank");
+  });
+
+  $("btnCopyJson").addEventListener("click", function() {
+    try {
+      var j = JSON.stringify(SITES, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(j).then(function() { toast("Copied"); });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = j; ta.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); document.body.removeChild(ta);
+        toast("Copied");
+      }
+    } catch(e) { toast("Copy failed"); }
+  });
+
+  var modal = $("helpModal");
+  $("btnHelp").addEventListener("click", function() { modal.classList.add("open"); });
+  $("btnCloseHelp").addEventListener("click", function() { modal.classList.remove("open"); });
+  modal.addEventListener("click", function(e) { if (e.target === modal) modal.classList.remove("open"); });
+  document.addEventListener("keydown", function(e) { if (e.key === "Escape" && modal.classList.contains("open")) modal.classList.remove("open"); });
+
+  renderCats();
+  render();
+})();
+</script>
+</body>
+</html>
