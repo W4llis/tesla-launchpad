@@ -231,7 +231,7 @@ html, body { background: #000; }
       <button class="btn-ghost" id="btnHelp">Help</button>
     </div>
     <div class="footer__right">
-      <span class="footer__note">v2.2 &middot; UK</span>
+      <span class="footer__note">v2.3 &middot; UK</span>
     </div>
   </footer>
 </div>
@@ -465,17 +465,23 @@ var SITES = [
   var PIN = "\u2605 Pinned";
   var hp = new URLSearchParams(location.hash.slice(1));
   var mine = [];
-  (hp.get("my") || "").split(";").forEach(function(pair) {
-    var bits = pair.split("|"); if (bits.length === 2) addMine(decodeURIComponent(bits[0]), decodeURIComponent(bits[1]));
+  // Storage holds the newest state (edits made inside the full-screen view can't reach the
+  // bookmark); the URL hash is the fallback for when the car has wiped storage.
+  function stored(k) { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } }
+  var savedMy = stored("launchpad-my");
+  var myList = Array.isArray(savedMy) ? savedMy : (hp.get("my") || "").split(";").map(function(pair) {
+    var bits = pair.split("|"); return bits.length === 2 ? [decodeURIComponent(bits[0]), decodeURIComponent(bits[1])] : null;
   });
+  myList.forEach(function(pair) { if (pair && pair.length === 2) addMine(String(pair[0]).slice(0, 40), String(pair[1])); });
   function addMine(name, url) {
     if (!/^https?:\/\//i.test(url)) return null; // blocks javascript: and other schemes
     var s = { id:"my-" + mine.length + "-" + Date.now().toString(36), name:name, url:url, category:"My sites", description:url.replace(/^https?:\/\//i, ""), tags:[], region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:1, mine:true };
     mine.push(s); SITES.push(s); return s;
   }
   var hashPins = hp.get("pins");
-  if (hashPins) hashPins.split(",").forEach(function(id) { if (id) favs[id] = true; });
-  else { try { favs = JSON.parse(localStorage.getItem("launchpad-favs")) || {}; } catch(e) {} }
+  var savedFavs = stored("launchpad-favs");
+  if (savedFavs && typeof savedFavs === "object") Object.keys(savedFavs).forEach(function(id) { if (id.indexOf("my-") !== 0) favs[id] = true; });
+  else if (hashPins) hashPins.split(",").forEach(function(id) { if (id) favs[id] = true; });
   mine.forEach(function(s) { favs[s.id] = true; });
   var activeCat = Object.keys(favs).length ? PIN : "All";
   var filters = { tesla: false, parked: false, essentials: false };
@@ -702,6 +708,7 @@ var SITES = [
     var h = "#pins=" + Object.keys(favs).filter(function(id) { return id.indexOf("my-") !== 0; }).join(",");
     if (mine.length) h += "&my=" + mine.map(function(s) { return encodeURIComponent(s.name) + "|" + encodeURIComponent(s.url); }).join(";");
     try { history.replaceState(null, "", h); } catch(e) {}
+    try { localStorage.setItem("launchpad-my", JSON.stringify(mine.map(function(s) { return [s.name, s.url]; }))); } catch(e) {}
   }
 
   function toggleFav(id) {
