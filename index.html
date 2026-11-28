@@ -116,6 +116,39 @@ button { cursor: pointer; }
 .pinned .card__icon img { width: 42px; height: 42px; }
 .pinned .card__name { font-size: 24px; }
 
+/* Theater-style tiles (overrides above) */
+html, body { background: #000; }
+.header__right, .section-label, .results-bar, .card__cat, .card__desc, .card__badges { display: none; }
+.grid { gap: 8px 24px; margin-top: 28px; }
+.grid + .grid, #gridParked { margin-top: 8px; }
+.card { min-height: 0; padding: 28px 12px 22px; align-items: center; background: transparent; border: 0; gap: 0; }
+.card:active { background: #111; }
+.card__top { flex-direction: column; gap: 14px; padding: 0; text-align: center; }
+.card__icon, .pinned .card__icon { width: 148px; height: 148px; border-radius: 34px; background: #111; }
+.card__icon img, .pinned .card__icon img { width: 104px; height: 104px; }
+.card__icon-fb { font-size: 44px; }
+.card__name, .pinned .card__name { font-size: 24px; font-weight: 600; }
+.card__star { top: 4px; right: 4px; font-size: 24px; color: #333; }
+.pinned .card { min-height: 0; }
+
+.categories { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; padding: 12px 28px; justify-content: safe center; background: rgba(10,10,12,.96); border-top: 1px solid var(--line); }
+.shell { padding-bottom: 110px; }
+
+/* Charge calculator */
+.calc { width: min(860px, 94vw); }
+.calc__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; margin-top: 12px; }
+.calc__grid label { display: grid; gap: 6px; font-size: 16px; color: var(--text-1); }
+.calc__grid b { color: var(--text-0); }
+.calc__grid select, .calc__grid input[type=number] { height: var(--tap); padding: 0 14px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; }
+.calc__grid input[type=range] { height: var(--tap); accent-color: var(--accent); }
+.calc__out { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 20px; }
+.calc__out div { display: grid; gap: 2px; padding: 16px; background: var(--bg-2); border-radius: 14px; }
+.calc__out span { font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); }
+.calc__out b { font-size: 34px; color: var(--text-0); }
+.calc__out small { font-size: 14px; color: var(--text-1); min-height: 1.2em; }
+.calc__out .warn { color: var(--amber); }
+.calc__note { margin-top: 14px; font-size: 13px; color: var(--text-2); }
+
 @media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } .topbar { flex-wrap: wrap; } }
@@ -154,6 +187,11 @@ button { cursor: pointer; }
         <button class="filter-chip" id="fTesla" aria-pressed="false" data-filter="tesla">Tesla-native</button>
     <button class="filter-chip" id="fParked" aria-pressed="false" data-filter="parked">Hide parked</button>
     <button class="filter-chip" id="fEssentials" aria-pressed="false" data-filter="essentials">Essentials</button>
+        <select class="sort-select" id="fsSelect" aria-label="Full screen mode">
+          <option value="once">Full screen: once at start</option>
+          <option value="all">Full screen: every link</option>
+          <option value="off">Full screen: off</option>
+        </select>
       </div>
     </details>
   </div>
@@ -182,12 +220,14 @@ button { cursor: pointer; }
   <!-- FOOTER -->
   <footer class="footer">
     <div class="footer__left">
+      <button class="btn-ghost" id="btnCalc">&#9889; Charge calculator</button>
+      <button class="btn-ghost" id="btnAdd">+ Add site</button>
       <button class="btn-ghost" id="btnRandom">Random</button>
       <button class="btn-ghost" id="btnCopyJson">Copy JSON</button>
       <button class="btn-ghost" id="btnHelp">Help</button>
     </div>
     <div class="footer__right">
-      <span class="footer__note">v1.3 &middot; UK</span>
+      <span class="footer__note">v2.1 &middot; UK</span>
     </div>
   </footer>
 </div>
@@ -220,9 +260,64 @@ button { cursor: pointer; }
     <h3>Tips</h3>
     <ul>
       <li>Set this as your Tesla browser homepage.</li>
+      <li>Streaming needs a good connection: use Wi-Fi or a phone hotspot if video stalls on cellular.</li>
+      <li>Full screen: on each open the launchpad passes once through YouTube's "leaving YouTube" page. Tap "Go to site" and it fills the screen; tiles then open full screen. Change this in Filters.</li>
+      <li>To bookmark: open the page with <code>?stay</code> on the end, then bookmark it. The first visit never goes full screen, so you can bookmark then too.</li>
+      <li>Logos from Simple Icons (CC0). They remain trademarks of their owners.</li>
+      <li>+ Add site creates your own tile under "My sites". Unpin it to remove it.</li>
       <li>Pinned sites are saved in the page address. After pinning, bookmark this page or set it as your homepage so your pins survive the car clearing its browser.</li>
       <li>Works offline from a USB drive or local server.</li>
     </ul>
+  </div>
+</div>
+
+<!-- CHARGE CALCULATOR -->
+<div class="modal-overlay" id="calcModal" role="dialog" aria-modal="true" aria-label="Charge calculator">
+  <div class="modal calc">
+    <div class="modal__head">
+      <h2 class="modal__title">&#9889; Charge calculator</h2>
+      <button class="modal__x" id="btnCloseCalc" aria-label="Close">&times;</button>
+    </div>
+    <div class="calc__grid">
+      <label>Car
+        <select id="cCar">
+          <option value="60">Model Y RWD (~60 kWh)</option>
+          <option value="78" selected>Model Y Performance 2026 (~78 kWh)</option>
+          <option value="75">Model Y Long Range (~75 kWh)</option>
+          <option value="57">Model 3 RWD (~57 kWh)</option>
+          <option value="75">Model 3 Long Range (~75 kWh)</option>
+          <option value="custom">Custom&hellip;</option>
+        </select>
+      </label>
+      <label>Usable battery (kWh)<input id="cCap" type="number" min="10" max="150" step="0.5" value="78"></label>
+      <label>Now: <b id="cNowV">20%</b><input id="cNow" type="range" min="0" max="100" step="5" value="20"></label>
+      <label>Charge to: <b id="cToV">80%</b><input id="cTo" type="range" min="0" max="100" step="5" value="80"></label>
+      <label>Charger
+        <select id="cKw">
+          <option value="2.3">3-pin plug (2.3 kW)</option>
+          <option value="7.4" selected>Ohme Home Pro (7.4 kW)</option>
+          <option value="7">Other home wallbox (7 kW)</option>
+          <option value="11">3-phase wallbox (11 kW)</option>
+          <option value="150">Supercharger (DC, ~150 kW avg)</option>
+        </select>
+      </label>
+      <label>Tariff
+        <select id="cTariff">
+          <option value="iog">Intelligent Octopus Go 12M Fixed (off-peak)</option>
+          <option value="go">Octopus Go (off-peak)</option>
+          <option value="flex">Octopus Flexible (standard)</option>
+          <option value="sc">Tesla Supercharger</option>
+          <option value="custom">Custom</option>
+        </select>
+      </label>
+      <label>Price (p/kWh)<input id="cP" type="number" min="0" max="200" step="0.01"></label>
+    </div>
+    <div class="calc__out" aria-live="polite">
+      <div><span>Energy</span><b id="oKwh">&ndash;</b><small id="oGrid"></small></div>
+      <div><span>Time</span><b id="oTime">&ndash;</b><small id="oWin"></small></div>
+      <div><span>Cost</span><b id="oCost">&ndash;</b><small id="oPer"></small></div>
+    </div>
+    <p class="calc__note">Estimates. Prices pre-filled from Octopus rates I last knew; check your Octopus app and edit the price (it's remembered). Home AC includes ~10% charging losses; Supercharger time is an average and slows above 80%.</p>
   </div>
 </div>
 
@@ -303,7 +398,19 @@ var SITES = [
 
   // — GAMING —
   { id:"geforcenow",  name:"GeForce Now",            url:"https://play.geforcenow.com",          category:"Gaming",       description:"NVIDIA cloud gaming — play PC games on Tesla screen.",                             tags:["gaming","cloud","nvidia","streaming"],   region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:2 },
-  { id:"xboxcloud",   name:"Xbox Cloud Gaming",      url:"https://www.xbox.com/play",            category:"Gaming",       description:"Microsoft cloud gaming with Game Pass library.",                                   tags:["gaming","cloud","xbox","gamepass"],      region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:2 }
+  { id:"xboxcloud",   name:"Xbox Cloud Gaming",      url:"https://www.xbox.com/play",            category:"Gaming",       description:"Microsoft cloud gaming with Game Pass library.",                                   tags:["gaming","cloud","xbox","gamepass"],      region:"Global", androidOnly:false, parkedOnly:true,  teslaNative:false, priority:2 },
+
+  // — CALLS (camera + mic, parked) —
+  { id:"meet",    name:"Google Meet",     url:"https://meet.google.com",       category:"Calls", description:"Video meetings. Sign in to see scheduled calls.", tags:["video","meeting","google"],    region:"Global", androidOnly:false, parkedOnly:true, teslaNative:false, priority:2 },
+  { id:"teams",   name:"Microsoft Teams", url:"https://teams.microsoft.com",   category:"Calls", description:"Work meetings and chat.",                         tags:["video","meeting","work"],      region:"Global", androidOnly:false, parkedOnly:true, teslaNative:false, priority:2 },
+  { id:"zoom",    name:"Zoom",            url:"https://app.zoom.us/wc",        category:"Calls", description:"Zoom web client for meetings.",                   tags:["video","meeting"],             region:"Global", androidOnly:false, parkedOnly:true, teslaNative:false, priority:2 },
+  { id:"webex",   name:"Webex",           url:"https://web.webex.com",         category:"Calls", description:"Cisco Webex meetings in the browser.",            tags:["video","meeting","work"],      region:"Global", androidOnly:false, parkedOnly:true, teslaNative:false, priority:4 },
+  { id:"jitsi",   name:"Jitsi Meet",      url:"https://meet.jit.si",           category:"Calls", description:"Free video calls, no account needed.",            tags:["video","meeting","free"],      region:"Global", androidOnly:false, parkedOnly:true, teslaNative:false, priority:4 },
+  { id:"discord", name:"Discord",         url:"https://discord.com/app",       category:"Calls", description:"Voice, video and chat communities.",              tags:["voice","chat","gaming"],       region:"Global", androidOnly:false, parkedOnly:true, teslaNative:false, priority:4 },
+
+  // — MORE UK STREAMING —
+  { id:"nowtv",      name:"NOW",         url:"https://www.nowtv.com",            category:"Media", description:"Sky entertainment, cinema and sport passes.", tags:["streaming","sky","uk"],       region:"UK",     androidOnly:false, parkedOnly:true, teslaNative:false, priority:3 },
+  { id:"paramount",  name:"Paramount+",  url:"https://www.paramountplus.com/gb/", category:"Media", description:"Paramount, CBS and Showtime series and films.", tags:["streaming","paramount"],   region:"Global", androidOnly:false, parkedOnly:true, teslaNative:false, priority:3 }
 
   // — ADD MORE SITES HERE —
 ];
@@ -314,17 +421,48 @@ var SITES = [
 (function() {
   "use strict";
 
+  /* Full screen: the Tesla browser is a window, but youtube.com/redirect hands the
+     page to the YouTube app's full-screen view. In "once" mode the launchpad bounces
+     itself through it on open, so tiles then open full screen with no extra tap. */
+  var YT = "https://www.youtube.com/redirect?q=";
+  var qs = new URLSearchParams(location.search);
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e) { return null; } }
+  var fsMode = ({ "0":"off", off:"off", on:"all", all:"all", once:"once" })[qs.get("fs") || store("launchpad-fsmode") || "once"] || "once";
+  (function boot() {
+    if (fsMode !== "once" || window.top !== window.self) return;
+    if (qs.has("stay") || qs.get("boot") === "1") return;        // bookmarking, or the return trip
+    var storageOk = store("launchpad-t", "1") !== null || store("launchpad-t") === "1";
+    if (storageOk && !store("launchpad-seen")) { store("launchpad-seen", "1"); return; } // first visit: let it be bookmarked
+    if (Date.now() - (Number(store("launchpad-boot")) || 0) < 30000) return;           // loop guard if "boot" gets stripped
+    store("launchpad-boot", String(Date.now()));
+    var here = new URL(location.href); here.searchParams.set("boot", "1");
+    location.replace(YT + encodeURIComponent(here.toString()));
+  })();
+  if (qs.has("boot") || qs.has("stay")) { try { history.replaceState(null, "", location.pathname + location.hash); } catch(e) {} }
+
   var favs = {};
   var PIN = "\u2605 Pinned";
-  var hashPins = (location.hash.match(/pins=([\w,-]*)/) || [])[1];
+  var hp = new URLSearchParams(location.hash.slice(1));
+  var mine = [];
+  (hp.get("my") || "").split(";").forEach(function(pair) {
+    var bits = pair.split("|"); if (bits.length === 2) addMine(decodeURIComponent(bits[0]), decodeURIComponent(bits[1]));
+  });
+  function addMine(name, url) {
+    if (!/^https?:\/\//i.test(url)) return null; // blocks javascript: and other schemes
+    var s = { id:"my-" + mine.length + "-" + Date.now().toString(36), name:name, url:url, category:"My sites", description:url.replace(/^https?:\/\//i, ""), tags:[], region:"Global", androidOnly:false, parkedOnly:false, teslaNative:false, priority:1, mine:true };
+    mine.push(s); SITES.push(s); return s;
+  }
+  var hashPins = hp.get("pins");
   if (hashPins) hashPins.split(",").forEach(function(id) { if (id) favs[id] = true; });
   else { try { favs = JSON.parse(localStorage.getItem("launchpad-favs")) || {}; } catch(e) {} }
+  mine.forEach(function(s) { favs[s.id] = true; });
   var activeCat = Object.keys(favs).length ? PIN : "All";
   var filters = { tesla: false, parked: false, essentials: false };
   var search = "";
   var sortMode = "smart";
 
   var CATS = [PIN, "All"];
+  
   var seen = {};
   for (var i = 0; i < SITES.length; i++) {
     var c = SITES[i].category;
@@ -340,7 +478,13 @@ var SITES = [
 
   function domain(u) { try { return new URL(u).hostname; } catch(e) { return ""; } }
   function initials(n) { var p = n.split(/\s+/); return p.length > 1 ? (p[0][0]+p[1][0]).toUpperCase() : n.substring(0,2).toUpperCase(); }
-  function favUrl(u) { var d = domain(u); return d ? "https://www.google.com/s2/favicons?domain="+d+"&sz=64" : ""; }
+  function favUrl(u) { var d = domain(u); return d ? "https://www.google.com/s2/favicons?domain="+d+"&sz=128" : ""; }
+
+  var LOGOS = { youtube:"youtube", netflix:"netflix", appletv:"appletv", max:"hbomax", crunchyroll:"crunchyroll", plex:"plex", twitch:"twitch", tiktok:"tiktok", geforcenow:"nvidia", itvx:"itvx", channel4:"channel4", waze:"waze", teslawaze:"waze", reddit:"reddit", whatsapp:"whatsapp", "sc-map":"tesla", meet:"googlemeet", zoom:"zoom", webex:"webex", jitsi:"jitsi", discord:"discord", paramount:"paramountplus" };
+
+  function link(s) {
+    return fsMode === "all" ? YT + encodeURIComponent(s.url) : s.url;
+  }
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -403,7 +547,7 @@ var SITES = [
 
     var iconWrap = document.createElement("div");
     iconWrap.className = "card__icon";
-    var fu = favUrl(s.url);
+    var fu = LOGOS[s.id] ? "https://cdn.simpleicons.org/" + LOGOS[s.id] + "/white" : favUrl(s.url);
     if (fu) {
       var img = document.createElement("img");
       img.src = fu;
@@ -459,7 +603,7 @@ var SITES = [
     goOverlay.className = "card__go";
     var goLink = document.createElement("a");
     goLink.className = "card__go-btn";
-    goLink.href = s.url;
+    goLink.href = link(s);
     goLink.target = "_blank";
     goLink.rel = "noopener";
     goLink.textContent = "Open ";
@@ -532,10 +676,23 @@ var SITES = [
 
   function find(id) { for (var i = 0; i < SITES.length; i++) { if (SITES[i].id === id) return SITES[i]; } return null; }
 
+  function save() {
+    // custom-site ids are regenerated on load, so store them by name|url instead
+    var h = "#pins=" + Object.keys(favs).filter(function(id) { return id.indexOf("my-") !== 0; }).join(",");
+    if (mine.length) h += "&my=" + mine.map(function(s) { return encodeURIComponent(s.name) + "|" + encodeURIComponent(s.url); }).join(";");
+    try { history.replaceState(null, "", h); } catch(e) {}
+  }
+
   function toggleFav(id) {
+    var m = find(id);
+    if (m && m.mine && favs[id]) {
+      if (!confirm("Remove " + m.name + " from My sites?")) return;
+      mine.splice(mine.indexOf(m), 1); SITES.splice(SITES.indexOf(m), 1);
+      if (!mine.length) { CATS.splice(CATS.indexOf("My sites"), 1); renderCats(); }
+    }
     if (favs[id]) delete favs[id]; else favs[id] = true;
     try { localStorage.setItem("launchpad-favs", JSON.stringify(favs)); } catch(e) {}
-    try { history.replaceState(null, "", "#pins=" + Object.keys(favs).join(",")); } catch(e) {}
+    save();
     render();
   }
 
@@ -583,9 +740,25 @@ var SITES = [
     });
   });
 
+  var fsSelect = $("fsSelect");
+  fsSelect.value = fsMode;
+  fsSelect.addEventListener("change", function() { fsMode = fsSelect.value; store("launchpad-fsmode", fsMode); render(); });
+
+  $("btnAdd").addEventListener("click", function() {
+    var name = (prompt("Site name") || "").trim(); if (!name) return;
+    var url = (prompt("Web address", "https://") || "").trim(); if (!url) return;
+    if (!/^[a-z]+:/i.test(url)) url = "https://" + url;
+    var s = addMine(name.slice(0, 40), url);
+    if (!s) { toast("Address must start with http:// or https://"); return; }
+    favs[s.id] = true;
+    if (CATS.indexOf("My sites") === -1) { CATS.push("My sites"); renderCats(); }
+    try { localStorage.setItem("launchpad-favs", JSON.stringify(favs)); } catch(e) {}
+    save(); render(); toast("Added " + s.name);
+  });
+
   $("btnRandom").addEventListener("click", function() {
     var v = visible();
-    if (v.length) window.open(v[Math.floor(Math.random()*v.length)].url, "_blank");
+    if (v.length) window.open(link(v[Math.floor(Math.random()*v.length)]), "_blank");
   });
 
   $("btnCopyJson").addEventListener("click", function() {
@@ -602,6 +775,50 @@ var SITES = [
       }
     } catch(e) { toast("Copy failed"); }
   });
+
+  /* ---- Charge calculator ---- */
+  // Default prices: Octopus/Tesla UK rates as last known; editable and remembered.
+  var TARIFFS = { iog:{ p:7, win:6, name:"23:30\u201305:30" }, go:{ p:8.5, win:5, name:"00:30\u201305:30" }, flex:{ p:24.5 }, sc:{ p:55 }, custom:{ p:20 } };
+  var calcModal = $("calcModal");
+  var cEl = {}; ["cCar","cCap","cNow","cTo","cKw","cTariff","cP"].forEach(function(id) { cEl[id] = $(id); });
+  var savedCalc = {}; try { savedCalc = JSON.parse(store("launchpad-calc")) || {}; } catch(e) {}
+  Object.keys(savedCalc).forEach(function(k) { if (cEl[k]) cEl[k].value = savedCalc[k]; });
+  if (!cEl.cP.value) cEl.cP.value = TARIFFS[cEl.cTariff.value].p;
+
+  function chargeCalc(capKwh, fromPct, toPct, kw, pence) {
+    var added = Math.max(0, capKwh * (toPct - fromPct) / 100);
+    var grid = added / (kw > 22 ? 0.95 : 0.90);     // charging losses: ~10% AC, ~5% DC
+    var acKw = kw > 22 ? kw : Math.min(kw, 11);      // Tesla onboard AC charger tops out at 11 kW
+    return { added: added, grid: grid, hours: grid / acKw, pounds: grid * pence / 100 };
+  }
+  // self-check (independent of defaults): 75 kWh, 20->80%, 7 kW, 7p => 45 kWh added, 50 kWh from grid, ~7.14 h, £3.50
+  (function(r) { console.assert(Math.abs(r.grid - 50) < 1e-9 && Math.abs(r.pounds - 3.5) < 1e-9 && Math.abs(r.hours - 50/7) < 1e-9, "chargeCalc self-check failed"); })(chargeCalc(75, 20, 80, 7, 7));
+
+  function hm(h) { var m = Math.round(h * 60); return Math.floor(m / 60) + " h " + (m % 60) + " m"; }
+
+  function updateCalc(e) {
+    if (e && e.target === cEl.cCar && cEl.cCar.value !== "custom") cEl.cCap.value = cEl.cCar.value;
+    if (e && e.target === cEl.cTariff) cEl.cP.value = TARIFFS[cEl.cTariff.value].p;
+    if (e && e.target === cEl.cTariff && cEl.cTariff.value === "sc") cEl.cKw.value = "150";
+    var now = +cEl.cNow.value, to = +cEl.cTo.value;
+    $("cNowV").textContent = now + "%"; $("cToV").textContent = to + "%";
+    var r = chargeCalc(+cEl.cCap.value || 0, now, to, +cEl.cKw.value, +cEl.cP.value || 0);
+    $("oKwh").textContent = r.added.toFixed(1) + " kWh";
+    $("oGrid").textContent = r.added ? r.grid.toFixed(1) + " kWh from the charger" : "Target must be above current";
+    $("oTime").textContent = hm(r.hours);
+    var t = TARIFFS[cEl.cTariff.value], win = $("oWin");
+    win.className = t.win && r.hours > t.win ? "warn" : "";
+    win.textContent = t.win ? (r.hours > t.win ? "Longer than the " + t.win + " h off-peak window (" + t.name + ")" : "Fits the " + t.win + " h off-peak window (" + t.name + ")") : "";
+    $("oCost").textContent = "\u00a3" + r.pounds.toFixed(2);
+    $("oPer").textContent = (+cEl.cP.value || 0) + "p/kWh";
+    var out = {}; Object.keys(cEl).forEach(function(k) { out[k] = cEl[k].value; });
+    store("launchpad-calc", JSON.stringify(out));
+  }
+  Object.keys(cEl).forEach(function(k) { cEl[k].addEventListener("input", updateCalc); });
+  $("btnCalc").addEventListener("click", function() { updateCalc(); calcModal.classList.add("open"); });
+  $("btnCloseCalc").addEventListener("click", function() { calcModal.classList.remove("open"); });
+  calcModal.addEventListener("click", function(e) { if (e.target === calcModal) calcModal.classList.remove("open"); });
+  document.addEventListener("keydown", function(e) { if (e.key === "Escape") calcModal.classList.remove("open"); });
 
   var modal = $("helpModal");
   $("btnHelp").addEventListener("click", function() { modal.classList.add("open"); });
