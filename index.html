@@ -106,7 +106,7 @@ button { cursor: pointer; }
 .modal ul { padding-left: 20px; }
 .modal code { background: var(--bg-3); padding: 1px 6px; border-radius: 4px; }
 
-.toast { position: fixed; bottom: 28px; left: 50%; transform: translate(-50%, 20px); opacity: 0; padding: 14px 24px; background: var(--text-0); color: var(--bg-0); border-radius: 12px; font-weight: 600; transition: .2s; pointer-events: none; }
+.toast { position: fixed; z-index: 60; bottom: 110px; left: 50%; transform: translate(-50%, 20px); opacity: 0; padding: 14px 24px; background: var(--text-0); color: var(--bg-0); border-radius: 12px; font-weight: 600; transition: .2s; pointer-events: none; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 .pinned .section-label, .pinned .card__cat, .pinned .card__desc, .pinned .card__badges, .pinned .results-bar { display: none; }
@@ -133,6 +133,10 @@ html, body { background: #000; }
 
 .categories { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; padding: 12px 28px; justify-content: safe center; background: rgba(10,10,12,.96); border-top: 1px solid var(--line); }
 .shell { padding-bottom: 110px; }
+
+.calc__grid input[type=text] { height: var(--tap); padding: 0 14px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; }
+.btns-row { display: flex; justify-content: flex-end; margin-top: 12px; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
 
 /* Charge calculator */
 .calc { width: min(860px, 94vw); }
@@ -227,7 +231,7 @@ html, body { background: #000; }
       <button class="btn-ghost" id="btnHelp">Help</button>
     </div>
     <div class="footer__right">
-      <span class="footer__note">v2.1 &middot; UK</span>
+      <span class="footer__note">v2.2 &middot; UK</span>
     </div>
   </footer>
 </div>
@@ -263,6 +267,7 @@ html, body { background: #000; }
       <li>Streaming needs a good connection: use Wi-Fi or a phone hotspot if video stalls on cellular.</li>
       <li>Full screen: on each open the launchpad passes once through YouTube's "leaving YouTube" page. Tap "Go to site" and it fills the screen; tiles then open full screen. Change this in Filters.</li>
       <li>To bookmark: open the page with <code>?stay</code> on the end, then bookmark it. The first visit never goes full screen, so you can bookmark then too.</li>
+      <li><a href="probe.html?stay" style="color:var(--accent)">Browser probe</a>: checks what the car's browser supports (screen size, storage, camera, formats). Copy the results to tune the launchpad.</li>
       <li>Logos from Simple Icons (CC0). They remain trademarks of their owners.</li>
       <li>+ Add site creates your own tile under "My sites". Unpin it to remove it.</li>
       <li>Pinned sites are saved in the page address. After pinning, bookmark this page or set it as your homepage so your pins survive the car clearing its browser.</li>
@@ -319,6 +324,22 @@ html, body { background: #000; }
     </div>
     <p class="calc__note">Estimates. Prices pre-filled from Octopus rates I last knew; check your Octopus app and edit the price (it's remembered). Home AC includes ~10% charging losses; Supercharger time is an average and slows above 80%.</p>
   </div>
+</div>
+
+<!-- ADD SITE -->
+<div class="modal-overlay" id="addModal" role="dialog" aria-modal="true" aria-label="Add site">
+  <form class="modal calc" id="addForm" autocomplete="off">
+    <div class="modal__head">
+      <h2 class="modal__title">+ Add site</h2>
+      <button class="modal__x" type="button" id="btnCloseAdd" aria-label="Close">&times;</button>
+    </div>
+    <div class="calc__grid">
+      <label>Name<input id="addName" type="text" maxlength="40" required placeholder="e.g. BBC Weather"></label>
+      <label>Web address<input id="addUrl" type="text" inputmode="url" required placeholder="bbc.co.uk/weather"></label>
+    </div>
+    <p class="calc__note" id="addErr"></p>
+    <div class="btns-row"><button class="btn-ghost btn-primary" type="submit">Add and pin</button></div>
+  </form>
 </div>
 
 <!-- TOAST -->
@@ -686,7 +707,8 @@ var SITES = [
   function toggleFav(id) {
     var m = find(id);
     if (m && m.mine && favs[id]) {
-      if (!confirm("Remove " + m.name + " from My sites?")) return;
+      var ok = true; try { ok = confirm("Remove " + m.name + " from My sites?"); } catch(e) {}
+      if (!ok) return;
       mine.splice(mine.indexOf(m), 1); SITES.splice(SITES.indexOf(m), 1);
       if (!mine.length) { CATS.splice(CATS.indexOf("My sites"), 1); renderCats(); }
     }
@@ -744,12 +766,18 @@ var SITES = [
   fsSelect.value = fsMode;
   fsSelect.addEventListener("change", function() { fsMode = fsSelect.value; store("launchpad-fsmode", fsMode); render(); });
 
-  $("btnAdd").addEventListener("click", function() {
-    var name = (prompt("Site name") || "").trim(); if (!name) return;
-    var url = (prompt("Web address", "https://") || "").trim(); if (!url) return;
+  var addModal = $("addModal");
+  $("btnAdd").addEventListener("click", function() { $("addForm").reset(); $("addErr").textContent = ""; addModal.classList.add("open"); $("addName").focus(); });
+  $("btnCloseAdd").addEventListener("click", function() { addModal.classList.remove("open"); });
+  addModal.addEventListener("click", function(e) { if (e.target === addModal) addModal.classList.remove("open"); });
+  $("addForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    var name = $("addName").value.trim(), url = $("addUrl").value.trim();
+    if (!name || !url) return;
     if (!/^[a-z]+:/i.test(url)) url = "https://" + url;
     var s = addMine(name.slice(0, 40), url);
-    if (!s) { toast("Address must start with http:// or https://"); return; }
+    if (!s) { $("addErr").textContent = "The address must start with http:// or https://"; return; }
+    addModal.classList.remove("open");
     favs[s.id] = true;
     if (CATS.indexOf("My sites") === -1) { CATS.push("My sites"); renderCats(); }
     try { localStorage.setItem("launchpad-favs", JSON.stringify(favs)); } catch(e) {}

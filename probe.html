@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Launchpad · Browser probe</title>
+<style>
+  :root { --bg:#000; --card:#12151a; --line:rgba(255,255,255,.08); --t0:#f2f4f7; --t1:#a7afbc; --t2:#7a8290; --ok:#30c878; --no:#f0605a; --warn:#f0a020; --accent:#3b9cff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--t0); font:18px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:24px 28px 48px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
+  h1 { font-size:28px; }
+  .lead { color:var(--t1); font-size:16px; margin-bottom:20px; }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; }
+  button, a.btn { min-height:56px; padding:0 20px; background:var(--card); border:1px solid var(--line); border-radius:12px; color:var(--t0); font:inherit; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#000; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(380px,1fr)); gap:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px 18px; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.08em; color:var(--t2); margin-bottom:8px; }
+  .row { display:flex; justify-content:space-between; gap:16px; padding:7px 0; border-top:1px solid var(--line); font-size:16px; }
+  .row:first-of-type { border-top:0; }
+  .row span:first-child { color:var(--t1); }
+  .row span:last-child { text-align:right; word-break:break-word; max-width:60%; }
+  .ok { color:var(--ok); } .no { color:var(--no); } .warn { color:var(--warn); }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--t0); color:#000; padding:12px 22px; border-radius:12px; font-weight:600; opacity:0; transition:.2s; pointer-events:none; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Browser probe</h1>
+  <div class="btns">
+    <button class="primary" id="copy">Copy results</button>
+    <button id="media">Test camera &amp; mic</button>
+    <a class="btn" href="./?stay">&larr; Launchpad</a>
+  </div>
+</header>
+<p class="lead">Reads what this browser supports and reports it. It changes nothing. Run it parked, then again as a passenger while moving, and paste both results to compare.</p>
+<div class="grid" id="out"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+  var results = {};   // section -> { label: value }
+  function yes(b) { return b ? "Yes" : "No"; }
+  function cls(v) { return v === "Yes" || v === "Works" || v === "Survived" ? "ok" : (v === "No" || v === "Blocked" || /^Error/.test(v) ? "no" : ""); }
+  function add(section, label, value) { (results[section] = results[section] || {})[label] = String(value); }
+  function mq(q) { return window.matchMedia ? window.matchMedia(q).matches : false; }
+  function safe(fn) { try { return fn(); } catch (e) { return "Error: " + e.name; } }
+
+  function render() {
+    var out = document.getElementById("out");
+    out.replaceChildren();
+    Object.keys(results).forEach(function (sec) {
+      var el = document.createElement("section");
+      var h = document.createElement("h2"); h.textContent = sec; el.appendChild(h);
+      Object.keys(results[sec]).forEach(function (k) {
+        var row = document.createElement("div"); row.className = "row";
+        var a = document.createElement("span"); a.textContent = k;
+        var b = document.createElement("span"); b.textContent = results[sec][k]; b.className = cls(results[sec][k]);
+        row.appendChild(a); row.appendChild(b); el.appendChild(row);
+      });
+      out.appendChild(el);
+    });
+  }
+
+  // --- Screen: real size for tuning the launchpad tiles
+  var S = "Screen";
+  add(S, "Viewport (CSS px)", innerWidth + " × " + innerHeight);
+  add(S, "Screen (CSS px)", screen.width + " × " + screen.height);
+  add(S, "Device pixel ratio", devicePixelRatio);
+  add(S, "Physical pixels", Math.round(screen.width * devicePixelRatio) + " × " + Math.round(screen.height * devicePixelRatio));
+  add(S, "Touch points", navigator.maxTouchPoints || 0);
+  add(S, "Coarse pointer (touch)", yes(mq("(pointer: coarse)")));
+  add(S, "Hover available", yes(mq("(hover: hover)")));
+
+  // --- Full screen: are we in the YouTube full-screen view or the normal window?
+  var F = "Full screen";
+  var fillsScreen = innerHeight >= screen.height - 4 && innerWidth >= screen.width - 4;
+  add(F, "Page fills the screen", yes(fillsScreen));
+  add(F, "Browser toolbar visible (guess)", fillsScreen ? "No" : "Yes");
+  add(F, "Arrived from", document.referrer ? new URL(document.referrer).hostname : "(none / hidden)");
+  add(F, "Framed in another page", yes(window.top !== window.self));
+  add(F, "Fullscreen API enabled", yes(!!document.fullscreenEnabled));
+
+  // --- Storage: does it survive between drives? (compare with the previous run)
+  var T = "Storage";
+  var prev = safe(function () { return localStorage.getItem("probe-last-run"); });
+  var ls = safe(function () { localStorage.setItem("probe-test", "1"); var ok = localStorage.getItem("probe-test") === "1"; localStorage.removeItem("probe-test"); return ok ? "Works" : "Blocked"; });
+  add(T, "localStorage", ls);
+  add(T, "Previous probe run", prev && !/^Error/.test(prev) ? new Date(+prev).toLocaleString("en-GB") + " (Survived)" : "None found");
+  add(T, "Launchpad pins saved", safe(function () { var f = JSON.parse(localStorage.getItem("launchpad-favs") || "{}"); return Object.keys(f).length + " pinned"; }));
+  add(T, "sessionStorage", safe(function () { sessionStorage.setItem("p", "1"); sessionStorage.removeItem("p"); return "Works"; }));
+  add(T, "Cookies enabled", yes(navigator.cookieEnabled));
+  add(T, "IndexedDB", yes(!!window.indexedDB));
+  safe(function () { localStorage.setItem("probe-last-run", String(Date.now())); });
+
+  // --- Media formats: which streams can play
+  var M = "Video & audio formats";
+  var v = document.createElement("video"), au = document.createElement("audio");
+  function can(el, type) { var r = el.canPlayType(type); return r === "probably" ? "Yes" : r === "maybe" ? "Maybe" : "No"; }
+  add(M, "H.264 (MP4)", can(v, 'video/mp4; codecs="avc1.42E01E"'));
+  add(M, "H.265 / HEVC", can(v, 'video/mp4; codecs="hvc1.1.6.L93.B0"'));
+  add(M, "VP9 (WebM)", can(v, 'video/webm; codecs="vp9"'));
+  add(M, "AV1", can(v, 'video/mp4; codecs="av01.0.05M.08"'));
+  add(M, "HLS (native)", can(v, "application/vnd.apple.mpegurl"));
+  add(M, "Media Source Extensions", yes(!!window.MediaSource));
+  add(M, "Encrypted media (DRM)", yes(!!navigator.requestMediaKeySystemAccess));
+  add(M, "AAC audio", can(au, 'audio/mp4; codecs="mp4a.40.2"'));
+  add(M, "MP3 audio", can(au, "audio/mpeg"));
+  add(M, "Opus audio", can(au, 'audio/ogg; codecs="opus"'));
+
+  // --- Graphics
+  var G = "Graphics";
+  safe(function () {
+    var c = document.createElement("canvas");
+    var gl = c.getContext("webgl2") || c.getContext("webgl");
+    add(G, "WebGL", gl ? (c.getContext("webgl2") ? "WebGL 2" : "WebGL 1") : "No");
+    if (gl) {
+      var dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      add(G, "GPU", dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    }
+  });
+
+  // --- Calls: camera + microphone (needed for Meet/Teams/Zoom tiles)
+  var C = "Camera & microphone";
+  add(C, "getUserMedia available", yes(!!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)));
+  add(C, "WebRTC", yes(!!window.RTCPeerConnection));
+  add(C, "Live test", "Tap “Test camera & mic”");
+  if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
+    navigator.mediaDevices.enumerateDevices().then(function (d) {
+      add(C, "Cameras found", d.filter(function (x) { return x.kind === "videoinput"; }).length);
+      add(C, "Microphones found", d.filter(function (x) { return x.kind === "audioinput"; }).length);
+      render();
+    }).catch(function () {});
+  }
+
+  // --- Other features
+  var O = "Other features";
+  add(O, "Geolocation", yes(!!navigator.geolocation));
+  add(O, "Clipboard write", yes(!!(navigator.clipboard && navigator.clipboard.writeText)));
+  add(O, "Service worker", yes("serviceWorker" in navigator));
+  add(O, "Notifications", yes("Notification" in window));
+  add(O, "Screen wake lock", yes("wakeLock" in navigator));
+  add(O, "WebSocket", yes(!!window.WebSocket));
+  add(O, "Reduced motion preferred", yes(mq("(prefers-reduced-motion: reduce)")));
+  add(O, "Dark mode preferred", yes(mq("(prefers-color-scheme: dark)")));
+
+  // --- Browser identity
+  var B = "Browser";
+  add(B, "User agent", navigator.userAgent);
+  add(B, "Language", navigator.language);
+  add(B, "Online", yes(navigator.onLine));
+  add(B, "Connection", navigator.connection ? (navigator.connection.effectiveType || "?") + (navigator.connection.downlink ? ", ~" + navigator.connection.downlink + " Mbps" : "") : "Not reported");
+  add(B, "Probe run at", new Date().toLocaleString("en-GB"));
+
+  render();
+
+  // Camera/mic live test: only on tap, tracks stopped immediately
+  document.getElementById("media").addEventListener("click", function () {
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { add(C, "Live test", "Blocked"); render(); return; }
+    navigator.mediaDevices.getUserMedia({ video: true, audio: true }).then(function (stream) {
+      var kinds = stream.getTracks().map(function (t) { t.stop(); return t.kind; });
+      add(C, "Live test", kinds.length ? "Works (" + kinds.join(" + ") + ")" : "Blocked");
+      render();
+    }).catch(function (e) { add(C, "Live test", "Error: " + e.name); render(); });
+  });
+
+  // Copy results as text for pasting into chat
+  function toast(m) { var t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(function () { t.classList.remove("show"); }, 1800); }
+  document.getElementById("copy").addEventListener("click", function () {
+    var text = Object.keys(results).map(function (s) {
+      return "## " + s + "\n" + Object.keys(results[s]).map(function (k) { return k + ": " + results[s][k]; }).join("\n");
+    }).join("\n\n");
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast("Copied"); } catch (e) { toast("Copy failed. Select and copy manually."); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("Copied"); }, fallback);
+    else fallback();
+  });
+})();
+</script>
+</body>
+</html>
