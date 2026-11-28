@@ -231,7 +231,7 @@ html, body { background: #000; }
       <button class="btn-ghost" id="btnHelp">Help</button>
     </div>
     <div class="footer__right">
-      <span class="footer__note">v2.3 &middot; UK</span>
+      <span class="footer__note">v2.4 &middot; UK</span>
     </div>
   </footer>
 </div>
@@ -452,6 +452,8 @@ var SITES = [
   (function boot() {
     if (fsMode !== "once" || window.top !== window.self) return;
     if (qs.has("stay") || qs.get("boot") === "1") return;        // bookmarking, or the return trip
+    var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    if (nav && (nav.type === "reload" || nav.type === "back_forward")) return; // refresh or Back: never re-bounce
     var storageOk = store("launchpad-t", "1") !== null || store("launchpad-t") === "1";
     if (storageOk && !store("launchpad-seen")) { store("launchpad-seen", "1"); return; } // first visit: let it be bookmarked
     if (Date.now() - (Number(store("launchpad-boot")) || 0) < 30000) return;           // loop guard if "boot" gets stripped
