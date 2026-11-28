@@ -12,11 +12,11 @@
   --text-0: #f2f4f7; --text-1: #a7afbc; --text-2: #7a8290;
   --accent: #3b9cff; --accent-soft: rgba(59,156,255,0.14);
   --amber: #f0a020; --star: #f5c542;
-  --r: 16px; --tap: 56px;
+  --r: 18px; --tap: 64px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: var(--bg-0); color: var(--text-0); font: 18px/1.4 var(--font); -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--bg-0); color: var(--text-0); font: 20px/1.4 var(--font); -webkit-tap-highlight-color: transparent; }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -60,8 +60,8 @@ button { cursor: pointer; }
 .filter-chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
 /* Categories */
-.categories { display: flex; gap: 10px; overflow-x: auto; margin-top: 16px; padding-bottom: 4px; }
-.cat-chip { flex: none; min-height: 48px; padding: 0 20px; background: transparent; border: 1px solid var(--line); border-radius: 100px; color: var(--text-1); white-space: nowrap; }
+.categories { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin-top: 16px; padding-bottom: 4px; }
+.cat-chip { flex: none; min-height: 56px; padding: 0 24px; background: transparent; border: 1px solid var(--line); border-radius: 100px; color: var(--text-1); white-space: nowrap; }
 .cat-chip[aria-pressed="true"] { background: var(--text-0); border-color: var(--text-0); color: var(--bg-0); font-weight: 600; }
 
 .results-bar { margin-top: 12px; color: var(--text-2); font-size: 15px; }
@@ -74,9 +74,9 @@ button { cursor: pointer; }
 .card__icon { flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--bg-3); display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .card__icon img { width: 32px; height: 32px; }
 .card__icon-fb { font-weight: 700; color: var(--text-1); }
-.card__name { font-size: 19px; font-weight: 650; line-height: 1.2; }
+.card__name { font-size: 21px; font-weight: 650; line-height: 1.2; }
 .card__cat { font-size: 14px; color: var(--text-2); }
-.card__desc { font-size: 15px; color: var(--text-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card__desc { font-size: 16px; color: var(--text-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .card__badges { display: flex; gap: 6px; margin-top: auto; }
 .badge { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 100px; }
 .badge--tesla { background: var(--accent-soft); color: var(--accent); }
@@ -92,7 +92,7 @@ button { cursor: pointer; }
 /* Footer */
 .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); }
 .footer__left { display: flex; gap: 8px; }
-.btn-ghost { min-height: 48px; padding: 0 18px; background: none; border: 1px solid var(--line); border-radius: 12px; color: var(--text-1); }
+.btn-ghost { min-height: 56px; padding: 0 18px; background: none; border: 1px solid var(--line); border-radius: 12px; color: var(--text-1); }
 .footer__note { color: var(--text-2); font-size: 14px; }
 
 /* Help modal */
@@ -108,6 +108,13 @@ button { cursor: pointer; }
 
 .toast { position: fixed; bottom: 28px; left: 50%; transform: translate(-50%, 20px); opacity: 0; padding: 14px 24px; background: var(--text-0); color: var(--bg-0); border-radius: 12px; font-weight: 600; transition: .2s; pointer-events: none; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.pinned .section-label, .pinned .card__cat, .pinned .card__desc, .pinned .card__badges, .pinned .results-bar { display: none; }
+.pinned #gridDriving { margin-top: 20px; }
+.pinned .card { min-height: 128px; justify-content: center; }
+.pinned .card__icon { width: 64px; height: 64px; border-radius: 16px; }
+.pinned .card__icon img { width: 42px; height: 42px; }
+.pinned .card__name { font-size: 24px; }
 
 @media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 800px) { .grid { grid-template-columns: repeat(2, 1fr); } }
@@ -128,12 +135,6 @@ button { cursor: pointer; }
       <span class="header__tag">Use responsibly &mdash; primarily while parked</span>
     </div>
   </header>
-
-  <!-- FAVOURITES -->
-  <div class="section-label" id="favLabel">Pinned</div>
-  <div class="fav-strip" id="favRow">
-    <span class="fav-empty" id="favEmpty">Tap &#9734; on any card to pin it here</span>
-  </div>
 
   <!-- TOPBAR: search + sort + filters -->
   <div class="topbar" role="search" aria-label="Search and filter">
@@ -175,7 +176,7 @@ button { cursor: pointer; }
 
   <!-- EMPTY -->
   <div class="empty" id="emptyState" hidden>
-    <p class="empty__text">No matching sites.</p>
+    <p class="empty__text" id="emptyText">No matching sites.</p>
   </div>
 
   <!-- FOOTER -->
@@ -186,7 +187,7 @@ button { cursor: pointer; }
       <button class="btn-ghost" id="btnHelp">Help</button>
     </div>
     <div class="footer__right">
-      <span class="footer__note">v1.1 &middot; UK</span>
+      <span class="footer__note">v1.3 &middot; UK</span>
     </div>
   </footer>
 </div>
@@ -219,7 +220,7 @@ button { cursor: pointer; }
     <h3>Tips</h3>
     <ul>
       <li>Set this as your Tesla browser homepage.</li>
-      <li>Pinned sites are saved in this browser.</li>
+      <li>Pinned sites are saved in the page address. After pinning, bookmark this page or set it as your homepage so your pins survive the car clearing its browser.</li>
       <li>Works offline from a USB drive or local server.</li>
     </ul>
   </div>
@@ -314,13 +315,16 @@ var SITES = [
   "use strict";
 
   var favs = {};
-  try { favs = JSON.parse(localStorage.getItem("launchpad-favs")) || {}; } catch(e) {}
-  var activeCat = "All";
+  var PIN = "\u2605 Pinned";
+  var hashPins = (location.hash.match(/pins=([\w,-]*)/) || [])[1];
+  if (hashPins) hashPins.split(",").forEach(function(id) { if (id) favs[id] = true; });
+  else { try { favs = JSON.parse(localStorage.getItem("launchpad-favs")) || {}; } catch(e) {} }
+  var activeCat = Object.keys(favs).length ? PIN : "All";
   var filters = { tesla: false, parked: false, essentials: false };
   var search = "";
   var sortMode = "smart";
 
-  var CATS = ["All"];
+  var CATS = [PIN, "All"];
   var seen = {};
   for (var i = 0; i < SITES.length; i++) {
     var c = SITES[i].category;
@@ -330,8 +334,7 @@ var SITES = [
   var $ = function(id) { return document.getElementById(id); };
   var gridD = $("gridDriving"), gridP = $("gridParked");
   var secD = $("secDriving"), secP = $("secParked");
-  var favRow = $("favRow"), favEmpty = $("favEmpty");
-  var searchEl = $("searchInput"), sortEl = $("sortSelect"), catBar = $("catBar");
+    var searchEl = $("searchInput"), sortEl = $("sortSelect"), catBar = $("catBar");
   var countEl = $("resultCount"), emptyEl = $("emptyState");
   var toastEl = $("toast");
 
@@ -349,7 +352,8 @@ var SITES = [
     var t = search.toLowerCase();
     return SITES.filter(function(s) {
       if (s.androidOnly) return false;
-      if (activeCat !== "All" && s.category !== activeCat) return false;
+      if (activeCat === PIN) { if (!favs[s.id]) return false; }
+      else if (activeCat !== "All" && s.category !== activeCat) return false;
       if (filters.tesla && !s.teslaNative) return false;
       if (filters.parked && s.parkedOnly) return false;
       if (filters.essentials && s.priority > 3) return false;
@@ -485,7 +489,8 @@ var SITES = [
     var sorted = sortList(visible());
 
     var driving = [], parked = [];
-    if (sortMode === "smart") {
+    document.body.classList.toggle("pinned", activeCat === PIN);
+    if (sortMode === "smart" && activeCat !== PIN) {
       for (var i = 0; i < sorted.length; i++) {
         if (sorted[i].parkedOnly) parked.push(sorted[i]);
         else driving.push(sorted[i]);
@@ -502,6 +507,7 @@ var SITES = [
       gridP.replaceChildren();
       secD.hidden = true; secP.hidden = true;
       emptyEl.hidden = false;
+      $("emptyText").textContent = activeCat === PIN && !Object.keys(favs).length ? "Tap \u2606 on any site to pin it here." : "No matching sites.";
     } else {
       emptyEl.hidden = true;
 
@@ -521,47 +527,15 @@ var SITES = [
       }
     }
 
-    renderFavs();
   }
 
-  function renderFavs() {
-    var ids = Object.keys(favs);
-    if (!ids.length) {
-      favRow.replaceChildren();
-      favRow.appendChild(favEmpty);
-      favEmpty.style.display = "";
-      return;
-    }
-    favEmpty.style.display = "none";
-    var frag = document.createDocumentFragment();
-    for (var i = 0; i < ids.length; i++) {
-      var s = find(ids[i]);
-      if (!s) continue;
-      var pill = document.createElement("a");
-      pill.className = "fav-pill";
-      pill.href = s.url;
-      pill.target = "_blank";
-      pill.rel = "noopener";
-      var fu = favUrl(s.url);
-      if (fu) {
-        var img = document.createElement("img");
-        img.src = fu;
-        img.alt = "";
-        img.loading = "lazy";
-        img.onerror = function() { this.style.display = "none"; };
-        pill.appendChild(img);
-      }
-      pill.appendChild(document.createTextNode(s.name));
-      frag.appendChild(pill);
-    }
-    favRow.replaceChildren(frag);
-  }
 
   function find(id) { for (var i = 0; i < SITES.length; i++) { if (SITES[i].id === id) return SITES[i]; } return null; }
 
   function toggleFav(id) {
     if (favs[id]) delete favs[id]; else favs[id] = true;
     try { localStorage.setItem("launchpad-favs", JSON.stringify(favs)); } catch(e) {}
+    try { history.replaceState(null, "", "#pins=" + Object.keys(favs).join(",")); } catch(e) {}
     render();
   }
 
